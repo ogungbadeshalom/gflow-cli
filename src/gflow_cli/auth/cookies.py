@@ -18,6 +18,7 @@ if TYPE_CHECKING:
 
 logger = structlog.get_logger(__name__)
 
+_FLOW_COOKIE_DOMAINS = ("labs.google", "flow.google.com")
 _FLOW_COOKIE_DOMAIN = "labs.google"
 _FLOW_COOKIE_URL = f"https://{_FLOW_COOKIE_DOMAIN}"
 _GOOGLE_SESSION_COOKIE = "SAPISID"
@@ -49,7 +50,10 @@ def _is_flow_cookie(cookie: Any) -> bool:
     if not isinstance(domain, str):
         return False
     normalized = domain.lstrip(".").lower()
-    return normalized == _FLOW_COOKIE_DOMAIN or normalized.endswith(f".{_FLOW_COOKIE_DOMAIN}")
+    return any(
+        normalized == d or normalized.endswith(f".{d}")
+        for d in _FLOW_COOKIE_DOMAINS
+    )
 
 
 def _name_value_cookies(cookies: Iterable[object], *, flow_only: bool) -> dict[str, str]:
