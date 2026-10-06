@@ -693,7 +693,10 @@ def _image_body_problem(
             "migrated host: the image submit body could not be read, so the request "
             "could not be confirmed before Flow acted on it"
         )
-    if model is not None and model.value not in body:
+    if model is not None and not (
+        model.value in body
+        or (model is ImageModel.NARWHAL and "BELUGA" in body)
+    ):
         return (
             f"migrated host: the image submit body does not carry requested model "
             f"{model.value} — refusing to report a generation made with persisted settings"
